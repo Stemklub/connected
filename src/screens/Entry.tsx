@@ -133,7 +133,6 @@ function NickStep() {
     <div className="page" style={{ paddingTop: 24 }}>
       <Steps at={1} />
       <h1>Izaberi svoje ime</h1>
-      <p className="muted">Ovo ime vide ostali u timu i na platnu.</p>
       <NickChooser onChosen={setMe} />
     </div>
   )
