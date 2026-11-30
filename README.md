@@ -1,6 +1,6 @@
 <p align="center"><img src="public/logo.png" alt="ConnectEd" width="360"></p>
 
-<p align="center"><b>Pronađi svoje ljude.</b><br>
+<p align="center"><b>Pronađi svoj tim.</b><br>
 Publika skenira QR kod, izabere ime i interesovanja i za 30 sekundi dobije poziv u tim. Platno u sali prikazuje uživo kako se timovi pune.</p>
 
 > **Demo.** Bez imena, emaila i lozinki za učesnike: samo izabrano ime („Komet“) i 1–4 interesovanja. Demo se poslije prezentacije resetuje.

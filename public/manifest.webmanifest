@@ -1,7 +1,7 @@
 {
   "name": "ConnectEd",
   "short_name": "ConnectEd",
-  "description": "Pronađi svoje ljude.",
+  "description": "Pronađi svoj tim.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

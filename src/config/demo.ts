@@ -5,7 +5,7 @@
 
 export const APP = {
   name: 'ConnectEd',
-  slogan: 'Pronađi svoje ljude.',
+  slogan: 'Pronađi svoj tim.',
   club: 'STEM klub',
 }
 
