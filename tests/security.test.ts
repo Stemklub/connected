@@ -102,15 +102,15 @@ describe('RLS i prava', () => {
   it('mentor: reset vraća seed u jednoj transakciji i briše učesnike sa njihovim nalozima', async () => {
     const db = await freshDb()
     for (let i = 0; i < 5; i++) {
-      const p = await newParticipant(db, ['film'])
+      const p = await newParticipant(db, ['video'])
       await rpc(db, p.uid, 'respond_invite', { p_invite: p.invite!.id, p_accept: true })
     }
-    const author = await newParticipant(db, ['pisanje'])
-    await rpc(db, author.uid, 'propose_project', { p_title: 'Moj predlog', p_sentence: 'Jedna rečenica.', p_tag: 'pisanje' })
+    const author = await newParticipant(db, ['ideje'])
+    await rpc(db, author.uid, 'propose_project', { p_title: 'Moj predlog', p_sentence: 'Jedna rečenica.', p_tag: 'ideje' })
     const m = await mentorId(db)
     await rpc(db, m, 'set_registrations', { p_open: false })
     const r = await rpc<{ projects: number; codes_free: number }>(db, m, 'reset_demo')
-    expect(r).toEqual({ projects: 3, codes_free: 300 })
+    expect(r).toEqual({ projects: 5, codes_free: 300 })
     const q = async (sql: string) => (await db.query<{ n: number }>(sql)).rows[0].n
     expect(await q(`select count(*)::int as n from auth.users`)).toBe(1)
     expect(await q(`select count(*)::int as n from profiles`)).toBe(1)
@@ -122,8 +122,8 @@ describe('RLS i prava', () => {
 
   it('mentor moderira predloge', async () => {
     const db = await freshDb()
-    const a = await newParticipant(db, ['pisanje'])
-    const id = await rpc<string>(db, a.uid, 'propose_project', { p_title: 'Loš predlog', p_sentence: 'Ne valja.', p_tag: 'pisanje' })
+    const a = await newParticipant(db, ['ideje'])
+    const id = await rpc<string>(db, a.uid, 'propose_project', { p_title: 'Loš predlog', p_sentence: 'Ne valja.', p_tag: 'ideje' })
     const m = await mentorId(db)
     const adm = await rpc<{ proposals: { id: string; nick: string }[] }>(db, m, 'get_admin')
     expect(adm.proposals.map((x) => x.id)).toEqual([id])
@@ -136,7 +136,7 @@ describe('RLS i prava', () => {
   it('mentor tima: upisuje samo mentor, vidi se na timu i pozivu, ostaje poslije reseta', async () => {
     const db = await freshDb()
     const m = await mentorId(db)
-    const robot = 'b0000000-0000-4000-8000-000000000001'
+    const robot = 'b0000000-0000-4000-8000-000000000002'
     await rpc(db, m, 'set_team_mentor', { p_project: robot, p_mentor: '  prof. Marković ' })
     const p = await newParticipant(db, ['robotika'])
     expect((p.invite!.project as unknown as { mentor: string }).mentor).toBe('prof. Marković')

@@ -54,10 +54,10 @@ describe('konfiguracija', () => {
     expect(r.rows).toEqual(TAGS.map((t) => ({ slug: t.slug, label: t.label, icon: t.icon })))
   })
 
-  it('tri tima (STEM klub, Filmska sekcija, Debatni klub) i svaka oznaka ima bar jedan tim', async () => {
+  it('pet timova i svaka oznaka ima bar jedan tim', async () => {
     const db = await freshDb()
     const r = await db.query<{ title: string; tags: string[] }>(`select title, tags from public.projects where status = 'open' order by id`)
-    expect(r.rows.map((x) => x.title)).toEqual(['STEM klub', 'Filmska sekcija', 'Debatni klub'])
+    expect(r.rows.map((x) => x.title)).toEqual(['STEM klub traži ljude sa idejama', 'Robotički tim', 'Debatni tim', 'Filmska sekcija', 'Tim za preduzetništvo'])
     const all = r.rows.flatMap((x) => x.tags)
     for (const t of TAGS) expect(all).toContain(t.slug)
   })

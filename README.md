@@ -21,10 +21,10 @@ Stara verzija (odjeljenja, offline režim, prilike van škole) je sačuvana pod 
 
 1. **Ulaz** (`/#/`): dugme **Uđi**. Bez kucanja: `signInAnonymously()` + jedan kod iz bazena (`claim_demo_code`). Sesija ostaje u pregledaču, pa osvježavanje ne pravi novi nalog.
 2. **Ime:** šest slobodnih kratkih imena kao u Kahootu (Komet, Laser, Turbo; kad se potroše: Komet7) i dugme „Druga imena“. Slobodan unos ne postoji.
-3. **Interesovanja:** 1–4 od 7 (Robotika, Programiranje, Nauka, Film i video, Pisanje, Debata, Preduzetništvo) → **Gotovo**.
-4. **Poziv** stiže u odgovoru na „Gotovo“ (ne preko Realtime-a): „**Trebaš nam u STEM klubu.**“ + „Zašto ti: Robotika“. Dugmad su **Pridružujem se** / **Ne sada**. „Ne sada“ nema posljedica.
+3. **Interesovanja:** 1–4 od 7 (Robotika, Programiranje, Dizajn i crtanje, Foto i video, Nauka i eksperimenti, Ideje i preduzetništvo, Debata) → **Gotovo**.
+4. **Poziv** stiže u odgovoru na „Gotovo“ (ne preko Realtime-a): „**Trebaš nam u robotičkom timu.**“ + „Zašto ti: Robotika“. Dugmad su **Pridružujem se** / **Ne sada**. „Ne sada“ nema posljedica.
 
-   **Timovi:** STEM klub (robotika, programiranje, nauka, preduzetništvo), Filmska sekcija (film i video, pisanje) i Debatni klub (debata, pisanje). Mentor tima se upisuje u adminu.
+   **Timovi:** STEM klub traži ljude sa idejama (nauka, programiranje, dizajn), Robotički tim (robotika, programiranje), Debatni tim (debata), Filmska sekcija (foto i video, dizajn) i Tim za preduzetništvo (ideje i preduzetništvo). Mentor tima se upisuje u adminu.
 5. **Donja navigacija:** Za tebe · Moji timovi · Profil.
    - *Za tebe*: poziv na čekanju, timovi po interesovanjima (dugme „Pridruži se“) i ostali timovi.
    - *Moji timovi*: moji timovi sa članovima; sekundarni link „Imaš ideju? Predloži projekat“ (ide mentoru na odobrenje).
@@ -68,7 +68,7 @@ U Supabase projektu: **SQL Editor → New query**, zalijepite **cijeli** fajl i 
 - baza postavljena starom verzijom (v1): [`supabase/nadogradnja-v1-v2.sql`](supabase/nadogradnja-v1-v2.sql). Briše sve v1 tabele i naloge učenika, a čuva mentorske naloge (npr. `prof.e2e`). Radi u jednoj transakciji.
 - prazan projekat: [`supabase/setup.sql`](supabase/setup.sql).
 
-Provjera: **Table Editor** prikazuje `projects` (3 reda) i `demo_codes` (300 redova).
+Provjera: **Table Editor** prikazuje `projects` (5 redova) i `demo_codes` (300 redova).
 
 ### 2. Supabase podešavanja (obavezno prije nastupa)
 1. **Authentication → Sign In / Providers → Allow anonymous sign-ins: UKLJUČITI.** Bez ovoga dugme „Uđi“ ne radi.

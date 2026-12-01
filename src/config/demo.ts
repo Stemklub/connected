@@ -12,11 +12,11 @@ export const APP = {
 export const TAGS = [
   { slug: 'robotika', label: 'Robotika', icon: '🤖' },
   { slug: 'programiranje', label: 'Programiranje', icon: '💻' },
-  { slug: 'nauka', label: 'Nauka', icon: '🔬' },
-  { slug: 'film', label: 'Film i video', icon: '🎬' },
-  { slug: 'pisanje', label: 'Pisanje', icon: '✍️' },
+  { slug: 'dizajn', label: 'Dizajn i crtanje', icon: '🎨' },
+  { slug: 'video', label: 'Foto i video', icon: '📸' },
+  { slug: 'nauka', label: 'Nauka i eksperimenti', icon: '🔬' },
+  { slug: 'ideje', label: 'Ideje i preduzetništvo', icon: '💡' },
   { slug: 'debata', label: 'Debata', icon: '🎤' },
-  { slug: 'preduzetnistvo', label: 'Preduzetništvo', icon: '💼' },
 ] as const
 
 export type TagSlug = (typeof TAGS)[number]['slug']

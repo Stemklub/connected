@@ -11,10 +11,10 @@ test('telefon: Uđi → ime → interesovanja → poziv → tim; osvježavanje n
 
   const p = await phone(browser)
   const t0 = Date.now()
-  const nick = await join(p, ['robotika', 'film'])
+  const nick = await join(p, ['robotika', 'video'])
   const card = p.getByTestId('invite-card')
-  await expect(card.getByRole('heading')).toHaveText(/^Trebaš nam u (STEM klubu|filmskoj sekciji)\.$/)
-  await expect(card.getByTestId('invite-why')).toHaveText(/Zašto ti: (Robotika|Film i video)/)
+  await expect(card.getByRole('heading')).toHaveText(/^Trebaš nam u (robotičkom timu|filmskoj sekciji)\.$/)
+  await expect(card.getByTestId('invite-why')).toHaveText(/Zašto ti: (Robotika|Foto i video)/)
   await card.getByRole('button', { name: 'Pridružujem se' }).click()
   await expect(p.getByRole('heading', { name: 'Moji timovi' })).toBeVisible()
   await expect(p.getByTestId('team-card').first()).toContainText(nick)
@@ -59,19 +59,19 @@ test('„Ne sada“ → „Za tebe“ i ručno pridruživanje', async ({ browser
   await expect(p.getByRole('heading', { name: 'Za tebe' })).toBeVisible()
   await expect(p.getByTestId('invite-card')).toHaveCount(0)
   // pregled tima iz „Za tebe“, pa pridruživanje sa ekrana tima
-  await p.getByTestId('team-card').filter({ hasText: 'Debatni klub' }).click()
+  await p.getByTestId('team-card').filter({ hasText: 'Debatni tim' }).click()
   await expect(p.getByTestId('team-page')).toBeVisible()
   await p.getByRole('button', { name: 'Nazad' }).click()
-  await p.getByTestId('team-card').filter({ hasText: 'Debatni klub' }).getByTestId('join').click()
+  await p.getByTestId('team-card').filter({ hasText: 'Debatni tim' }).getByTestId('join').click()
   await expect(p.getByRole('heading', { name: 'Moji timovi' })).toBeVisible()
-  await expect(p.getByTestId('team-card')).toContainText('Debatni klub')
+  await expect(p.getByTestId('team-card')).toContainText('Debatni tim')
 })
 
 test('platno 1920×1080: brojevi, timovi i zid se mijenjaju uživo', async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } })
   const screen = await ctx.newPage()
   await screen.goto('./#/platno')
-  await expect(screen.getByTestId('screen-team')).toHaveCount(3)
+  await expect(screen.getByTestId('screen-team')).toHaveCount(5)
   const before = Number(await screen.getByTestId('screen-joined').innerText())
 
   const p = await phone(browser)
@@ -102,7 +102,7 @@ test('admin: prijave, moderacija predloga, izvor stand, CSV i reset', async ({ b
 
   // izvor stand
   const s = await phone(browser)
-  await join(s, ['pisanje'], '?izvor=stand')
+  await join(s, ['ideje'], '?izvor=stand')
   await s.getByTestId('invite-card').getByRole('button', { name: 'Pridružujem se' }).click()
   await expect(s.getByRole('heading', { name: 'Moji timovi' })).toBeVisible()
 

@@ -348,25 +348,29 @@ begin
   insert into public.tags (slug, label, icon, sort) values
     ('robotika', 'Robotika', '🤖', 1),
     ('programiranje', 'Programiranje', '💻', 2),
-    ('nauka', 'Nauka', '🔬', 3),
-    ('film', 'Film i video', '🎬', 4),
-    ('pisanje', 'Pisanje', '✍️', 5),
-    ('debata', 'Debata', '🎤', 6),
-    ('preduzetnistvo', 'Preduzetništvo', '💼', 7)
+    ('dizajn', 'Dizajn i crtanje', '🎨', 3),
+    ('video', 'Foto i video', '📸', 4),
+    ('nauka', 'Nauka i eksperimenti', '🔬', 5),
+    ('ideje', 'Ideje i preduzetništvo', '💡', 6),
+    ('debata', 'Debata', '🎤', 7)
   on conflict (slug) do update set label = excluded.label, icon = excluded.icon, sort = excluded.sort;
 
   insert into public.projects (id, title, sentence, deadline, tag, tags, join_text, status, is_fallback, is_seed, approved_at) values
-    ('b0000000-0000-4000-8000-000000000001', 'STEM klub', 'Roboti, kod, eksperimenti i ideje: pravimo projekte za školski sajam nauke.', current_date + 30,
-     'robotika', array['robotika', 'programiranje', 'nauka', 'preduzetnistvo'], 'STEM klubu', 'open', false, true, now()),
-    ('b0000000-0000-4000-8000-000000000002', 'Filmska sekcija', 'Snimamo kratki film o našoj školi, od scenarija do premijere.', current_date + 40,
-     'film', array['film', 'pisanje'], 'filmskoj sekciji', 'open', false, true, now()),
-    ('b0000000-0000-4000-8000-000000000003', 'Debatni klub', 'Vježbamo argumente i spremamo se za školski debatni turnir.', current_date + 21,
-     'debata', array['debata', 'pisanje'], 'debatnom klubu', 'open', false, true, now())
+    ('b0000000-0000-4000-8000-000000000001', 'STEM klub traži ljude sa idejama', 'Dođi na prvi sastanak i reci šta bi volio/voljela da napravimo.', current_date + 14,
+     'nauka', array['nauka', 'programiranje', 'dizajn'], 'STEM klubu', 'open', false, true, now()),
+    ('b0000000-0000-4000-8000-000000000002', 'Robotički tim', 'Pravimo malog robota koji prepoznaje plastiku i papir.', current_date + 30,
+     'robotika', array['robotika', 'programiranje'], 'robotičkom timu', 'open', false, true, now()),
+    ('b0000000-0000-4000-8000-000000000003', 'Debatni tim', 'Vježbamo argumente i spremamo se za školski debatni turnir.', current_date + 21,
+     'debata', array['debata'], 'debatnom timu', 'open', false, true, now()),
+    ('b0000000-0000-4000-8000-000000000004', 'Filmska sekcija', 'Snimamo kratki film o našoj školi, od scenarija do premijere.', current_date + 40,
+     'video', array['video', 'dizajn'], 'filmskoj sekciji', 'open', false, true, now()),
+    ('b0000000-0000-4000-8000-000000000005', 'Tim za preduzetništvo', 'Biramo jedan školski problem i smišljamo rješenje za njega.', current_date + 25,
+     'ideje', array['ideje'], 'timu za preduzetništvo', 'open', false, true, now())
   on conflict (id) do nothing;
 
   -- oznake koje više nisu u ponudi (ako ih niko ne koristi)
   delete from public.tags g
-  where g.slug not in ('robotika', 'programiranje', 'nauka', 'film', 'pisanje', 'debata', 'preduzetnistvo')
+  where g.slug not in ('robotika', 'programiranje', 'dizajn', 'video', 'nauka', 'ideje', 'debata')
     and not exists (select 1 from public.profile_tags t where t.tag = g.slug)
     and not exists (select 1 from public.projects x where x.tag = g.slug or g.slug = any (x.tags))
     and not exists (select 1 from public.invites v where v.reason_tag = g.slug);

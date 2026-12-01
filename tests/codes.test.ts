@@ -68,8 +68,8 @@ describe('kodovi', () => {
       const p = await newParticipant(db, ['nauka'], 'stand')
       if (i < 2) await rpc(db, p.uid, 'respond_invite', { p_invite: p.invite!.id, p_accept: true })
     }
-    await newParticipant(db, ['film'], 'finale')
-    await newParticipant(db, ['film'], 'nešto-drugo')
+    await newParticipant(db, ['video'], 'finale')
+    await newParticipant(db, ['video'], 'nešto-drugo')
     const rows = await rpc<{ izvor: string; prijave: number; pridruzivanja: number }[]>(db, await mentorId(db), 'export_stand_stats')
     expect(rows).toEqual([
       { izvor: 'stand', prijave: 3, pridruzivanja: 2 },

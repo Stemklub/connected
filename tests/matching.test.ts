@@ -37,8 +37,8 @@ describe('spajanje', () => {
     const db = await freshDb()
     const a = await newParticipant(db, ['robotika'])
     await rpc(db, a.uid, 'respond_invite', { p_invite: a.invite!.id, p_accept: true })
-    const b = await newParticipant(db, ['robotika', 'film'])
-    expect(b.invite!.reason_tag).toBe('film')
+    const b = await newParticipant(db, ['robotika', 'video'])
+    expect(b.invite!.reason_tag).toBe('video')
   })
 
   it('bez poklapanja → rezervni poziv (tim sa is_fallback), samo za one bez tima', async () => {
@@ -61,7 +61,7 @@ describe('spajanje', () => {
 
   it('„Ne sada“ nema posljedica: učesnik i dalje vidi tim u „Za tebe“ i može se pridružiti', async () => {
     const db = await freshDb()
-    const p = await newParticipant(db, ['film'])
+    const p = await newParticipant(db, ['video'])
     await rpc(db, p.uid, 'respond_invite', { p_invite: p.invite!.id, p_accept: false })
     const fy = await rpc<{ invite: unknown; matches: { id: string; is_member: boolean }[] }>(db, p.uid, 'get_for_you')
     expect(fy.invite).toBeNull()
@@ -118,8 +118,8 @@ describe('spajanje', () => {
       db, b.uid, 'get_team', { p_project: a.invite!.project.id })
     expect(t.project.is_member).toBe(true)
     expect(t.members).toEqual([{ nick: a.nick, me: false }, { nick: b.nick, me: true }])
-    const author = await newParticipant(db, ['pisanje'])
-    const id = await rpc<string>(db, author.uid, 'propose_project', { p_title: 'Tajni plan', p_sentence: 'Još se ne vidi.', p_tag: 'pisanje' })
+    const author = await newParticipant(db, ['ideje'])
+    const id = await rpc<string>(db, author.uid, 'propose_project', { p_title: 'Tajni plan', p_sentence: 'Još se ne vidi.', p_tag: 'ideje' })
     await expect(rpc(db, a.uid, 'get_team', { p_project: id })).rejects.toThrow(/nije pronađen/)
     await expect(rpc(db, author.uid, 'get_team', { p_project: id })).resolves.toBeTruthy()
     await expect(rpc(db, null, 'get_team', { p_project: id })).rejects.toThrow(/permission denied/)
