@@ -16,6 +16,7 @@ export const TAGS = [
   { slug: 'film', label: 'Film i video', icon: '🎬' },
   { slug: 'pisanje', label: 'Pisanje', icon: '✍️' },
   { slug: 'debata', label: 'Debata', icon: '🎤' },
+  { slug: 'preduzetnistvo', label: 'Preduzetništvo', icon: '💼' },
 ] as const
 
 export type TagSlug = (typeof TAGS)[number]['slug']

@@ -396,12 +396,13 @@ begin
     ('nauka', 'Nauka', '🔬', 3),
     ('film', 'Film i video', '🎬', 4),
     ('pisanje', 'Pisanje', '✍️', 5),
-    ('debata', 'Debata', '🎤', 6)
+    ('debata', 'Debata', '🎤', 6),
+    ('preduzetnistvo', 'Preduzetništvo', '💼', 7)
   on conflict (slug) do update set label = excluded.label, icon = excluded.icon, sort = excluded.sort;
 
   insert into public.projects (id, title, sentence, deadline, tag, tags, join_text, status, is_fallback, is_seed, approved_at) values
-    ('b0000000-0000-4000-8000-000000000001', 'STEM klub', 'Roboti, kod i eksperimenti: pravimo projekte za školski sajam nauke.', current_date + 30,
-     'robotika', array['robotika', 'programiranje', 'nauka'], 'STEM klubu', 'open', false, true, now()),
+    ('b0000000-0000-4000-8000-000000000001', 'STEM klub', 'Roboti, kod, eksperimenti i ideje: pravimo projekte za školski sajam nauke.', current_date + 30,
+     'robotika', array['robotika', 'programiranje', 'nauka', 'preduzetnistvo'], 'STEM klubu', 'open', false, true, now()),
     ('b0000000-0000-4000-8000-000000000002', 'Filmska sekcija', 'Snimamo kratki film o našoj školi, od scenarija do premijere.', current_date + 40,
      'film', array['film', 'pisanje'], 'filmskoj sekciji', 'open', false, true, now()),
     ('b0000000-0000-4000-8000-000000000003', 'Debatni klub', 'Vježbamo argumente i spremamo se za školski debatni turnir.', current_date + 21,
@@ -410,7 +411,7 @@ begin
 
   -- oznake koje više nisu u ponudi (ako ih niko ne koristi)
   delete from public.tags g
-  where g.slug not in ('robotika', 'programiranje', 'nauka', 'film', 'pisanje', 'debata')
+  where g.slug not in ('robotika', 'programiranje', 'nauka', 'film', 'pisanje', 'debata', 'preduzetnistvo')
     and not exists (select 1 from public.profile_tags t where t.tag = g.slug)
     and not exists (select 1 from public.projects x where x.tag = g.slug or g.slug = any (x.tags))
     and not exists (select 1 from public.invites v where v.reason_tag = g.slug);

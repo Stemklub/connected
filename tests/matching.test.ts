@@ -11,11 +11,11 @@ const SLUGS = TAGS.map((t) => t.slug)
 const ALL = [1, 2, 3, 4].flatMap((k) => combos(SLUGS, k))
 
 describe('spajanje', () => {
-  it('6 oznaka → 56 kombinacija od 1–4 oznake', () => {
-    expect(ALL).toHaveLength(56)
+  it('7 oznaka → 98 kombinacija od 1–4 oznake', () => {
+    expect(ALL).toHaveLength(98)
   })
 
-  it('svih 56 kombinacija dobija poziv u odgovoru na „Gotovo“, sa razlogom iz izabranih oznaka', async () => {
+  it('svih 98 kombinacija dobija poziv u odgovoru na „Gotovo“, sa razlogom iz izabranih oznaka', async () => {
     const db = await freshDb()
     for (const tags of ALL) {
       const { uid, invite } = await newParticipant(db, tags)

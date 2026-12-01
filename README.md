@@ -21,10 +21,10 @@ Stara verzija (odjeljenja, offline režim, prilike van škole) je sačuvana pod 
 
 1. **Ulaz** (`/#/`): dugme **Uđi**. Bez kucanja: `signInAnonymously()` + jedan kod iz bazena (`claim_demo_code`). Sesija ostaje u pregledaču, pa osvježavanje ne pravi novi nalog.
 2. **Ime:** šest slobodnih kratkih imena kao u Kahootu (Komet, Laser, Turbo; kad se potroše: Komet7) i dugme „Druga imena“. Slobodan unos ne postoji.
-3. **Interesovanja:** 1–4 od 6 (Robotika, Programiranje, Nauka, Film i video, Pisanje, Debata) → **Gotovo**.
+3. **Interesovanja:** 1–4 od 7 (Robotika, Programiranje, Nauka, Film i video, Pisanje, Debata, Preduzetništvo) → **Gotovo**.
 4. **Poziv** stiže u odgovoru na „Gotovo“ (ne preko Realtime-a): „**Trebaš nam u STEM klubu.**“ + „Zašto ti: Robotika“. Dugmad su **Pridružujem se** / **Ne sada**. „Ne sada“ nema posljedica.
 
-   **Timovi:** STEM klub (robotika, programiranje, nauka), Filmska sekcija (film i video, pisanje) i Debatni klub (debata, pisanje). Mentor tima se upisuje u adminu.
+   **Timovi:** STEM klub (robotika, programiranje, nauka, preduzetništvo), Filmska sekcija (film i video, pisanje) i Debatni klub (debata, pisanje). Mentor tima se upisuje u adminu.
 5. **Donja navigacija:** Za tebe · Moji timovi · Profil.
    - *Za tebe*: poziv na čekanju, timovi po interesovanjima (dugme „Pridruži se“) i ostali timovi.
    - *Moji timovi*: moji timovi sa članovima; sekundarni link „Imaš ideju? Predloži projekat“ (ide mentoru na odobrenje).
@@ -46,7 +46,7 @@ Stara verzija (odjeljenja, offline režim, prilike van škole) je sačuvana pod 
 ```
 supabase/setup.sql              čista instalacija (cijela baza, seed, 300 kodova)
 supabase/nadogradnja-v1-v2.sql  postojeća v1 baza → v2 (GENERISANO: npm run gen:upgrade)
-src/config/demo.ts              6 oznaka (iste kao u setup.sql; test provjerava)
+src/config/demo.ts              7 oznaka (iste kao u setup.sql; test provjerava)
 src/lib/api.ts                  Supabase klijent, sesija, RPC
 src/screens/                    Entry (ulaz/ime/interesovanja/poziv), ForYou, Teams, Profile, Platno, Admin
 tests/*.test.ts                 SQL testovi nad pravim setup.sql (PGlite + Postgres 16)
@@ -108,7 +108,7 @@ Ili sa pravim projektom: `cp .env.example .env.local`, upišite URL i ključ, pa
 ## Testovi
 
 ```bash
-npm test                 # SQL nad pravim setup.sql (PGlite): svih 56 kombinacija 1–4 oznake dobija poziv,
+npm test                 # SQL nad pravim setup.sql (PGlite): svih 98 kombinacija 1–4 oznake dobija poziv,
                          # kodovi, „Imam kod“, RLS i prava, reset, moderacija, nadogradnja v1→v2
 PG_TEST_URL=postgres://postgres@localhost:5432/postgres npm test
                          # + 100 istovremenih claim_demo_code nad pravim Postgres-om (atomičnost kodova)
