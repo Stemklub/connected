@@ -6,6 +6,7 @@ import { rpc, type TeamDetail } from '../lib/api'
 import { tagIcon, tagLabel } from '../config/demo'
 import { fmtDate, members } from '../lib/format'
 import { Icon } from '../components/Icon'
+import { teamTags } from '../components/bits'
 
 export function Team() {
   const { id } = useParams()
@@ -37,7 +38,8 @@ export function Team() {
         <h1>{p.title}</h1>
         <p className="muted">{p.sentence}</p>
         <div className="row wrap" style={{ justifyContent: 'center', gap: 6 }}>
-          <span className="badge">{p.tag ? `${tagIcon(p.tag)} ${tagLabel(p.tag)}` : 'Za sve'}</span>
+          {teamTags(p).map((t) => <span key={t} className="badge">{tagIcon(t)} {tagLabel(t)}</span>)}
+          {teamTags(p).length === 0 && <span className="badge">Za sve</span>}
           <span className="badge grey">📅 rok {fmtDate(p.deadline)}</span>
         </div>
       </div>

@@ -99,14 +99,15 @@ create table public.profile_tags (
 );
 create index on public.profile_tags (tag);
 
--- Projekti: naslov, jedna rečenica, rok, jedna oznaka. Mjesta su neograničena.
+-- Projekti/timovi: naslov, jedna rečenica, rok, jedna ili više oznaka. Mjesta su neograničena.
 -- join_text dopunjuje „Trebaš nam u …“ / „… se pridružuje …“ (npr. „robotičkom timu“).
 create table public.projects (
   id          uuid primary key default gen_random_uuid(),
   title       text not null check (char_length(title) between 3 and 60),
   sentence    text not null check (char_length(sentence) between 3 and 140),
   deadline    date,
-  tag         text references public.tags (slug),
+  tag         text references public.tags (slug),   -- glavna oznaka (ikonica)
+  tags        text[] not null default '{}',           -- sve oznake tima (spajanje)
   join_text   text not null check (char_length(join_text) between 3 and 80),
   status      text not null default 'pending' check (status in ('pending', 'open', 'rejected')),
   is_fallback boolean not null default false,
@@ -266,6 +267,7 @@ returns json language sql stable security definer set search_path = '' as $$
     'sentence', pr.sentence,
     'deadline', pr.deadline,
     'tag', pr.tag,
+    'tags', pr.tags,
     'join_text', pr.join_text,
     'status', pr.status,
     'is_fallback', pr.is_fallback,
@@ -312,24 +314,34 @@ end $$;
 
 -- ── Spajanje ─────────────────────────────────────────────────
 -- Za jednog učesnika (poziva se iz save_interests, u istom odgovoru):
---  1. otvoren projekat čija oznaka je među učesnikovim oznakama, u kom nije i za koji nije pozvan;
+--  1. otvoren tim koji ima bar jednu od učesnikovih oznaka, u kom nije i za koji nije pozvan;
 --     prednost ima tim sa manje članova (ravnomjerno punjenje), pa stariji projekat;
 --  2. inače već postojeći poziv na čekanju;
---  3. inače, samo ako učesnik nije ni u jednom timu: rezervni poziv „STEM klub traži ljude sa idejama“.
+--  3. inače, samo ako učesnik nije ni u jednom timu: rezervni poziv (tim sa is_fallback, ako postoji).
+-- Razlog poziva je prva (po redu oznaka) zajednička oznaka.
+create or replace function private.reason_tag(p_tags text[], p_profile uuid)
+returns text language sql stable security definer set search_path = '' as $$
+  select g.slug from public.tags g
+  join public.profile_tags t on t.tag = g.slug and t.profile_id = p_profile
+  where g.slug = any (p_tags)
+  order by g.sort limit 1
+$$;
+
 create or replace function private.match_invite(p_profile uuid)
 returns json language plpgsql security definer set search_path = '' as $$
 declare pr public.projects; i public.invites;
 begin
   select x.* into pr from public.projects x
   where x.status = 'open' and not x.is_fallback
-    and x.tag in (select t.tag from public.profile_tags t where t.profile_id = p_profile)
+    and x.tags && array(select t.tag from public.profile_tags t where t.profile_id = p_profile)
     and not exists (select 1 from public.memberships m where m.project_id = x.id and m.profile_id = p_profile)
     and not exists (select 1 from public.invites v where v.project_id = x.id and v.profile_id = p_profile)
   order by (select count(*) from public.memberships m where m.project_id = x.id), x.created_at, x.id
   limit 1;
 
   if found then
-    insert into public.invites (project_id, profile_id, reason_tag) values (pr.id, p_profile, pr.tag)
+    insert into public.invites (project_id, profile_id, reason_tag)
+      values (pr.id, p_profile, private.reason_tag(pr.tags, p_profile))
       on conflict (project_id, profile_id) do nothing;
   else
     select v.* into i from public.invites v join public.projects x on x.id = v.project_id
@@ -352,18 +364,18 @@ begin
   return private.invite_json(i);
 end $$;
 
--- Za novi (odobren) projekat: poziva učesnike sa tom oznakom koji nemaju poziv na čekanju.
+-- Za novi (odobren) tim: poziva učesnike sa nekom od njegovih oznaka koji nemaju poziv na čekanju.
 -- Skrivena prednost: prvo oni koji nisu ni u jednom timu.
 create or replace function private.fan_out(p_project uuid, p_limit int default 20)
 returns int language plpgsql security definer set search_path = '' as $$
 declare n int;
 begin
   insert into public.invites (project_id, profile_id, reason_tag)
-  select pr.id, p.id, pr.tag
+  select pr.id, p.id, private.reason_tag(pr.tags, p.id)
   from public.projects pr
-  join public.profile_tags t on t.tag = pr.tag
-  join public.profiles p on p.id = t.profile_id and p.role = 'student' and p.nick is not null
+  join public.profiles p on p.role = 'student' and p.nick is not null
   where pr.id = p_project and pr.status = 'open'
+    and exists (select 1 from public.profile_tags t where t.profile_id = p.id and t.tag = any (pr.tags))
     and not exists (select 1 from public.memberships m where m.project_id = pr.id and m.profile_id = p.id)
     and not exists (select 1 from public.invites v where v.profile_id = p.id and (v.project_id = pr.id or v.status = 'pending'))
   order by exists (select 1 from public.memberships m where m.profile_id = p.id), p.created_at
@@ -381,25 +393,27 @@ begin
   insert into public.tags (slug, label, icon, sort) values
     ('robotika', 'Robotika', '🤖', 1),
     ('programiranje', 'Programiranje', '💻', 2),
-    ('dizajn', 'Dizajn i crtanje', '🎨', 3),
-    ('video', 'Foto i video', '📸', 4),
-    ('nauka', 'Nauka i eksperimenti', '🔬', 5),
-    ('ekologija', 'Ekologija', '🌱', 6),
-    ('muzika', 'Muzika', '🎵', 7),
-    ('ideje', 'Ideje i preduzetništvo', '💡', 8)
+    ('nauka', 'Nauka', '🔬', 3),
+    ('film', 'Film i video', '🎬', 4),
+    ('pisanje', 'Pisanje', '✍️', 5),
+    ('debata', 'Debata', '🎤', 6)
   on conflict (slug) do update set label = excluded.label, icon = excluded.icon, sort = excluded.sort;
 
-  insert into public.projects (id, title, sentence, deadline, tag, join_text, status, is_fallback, is_seed, approved_at) values
-    ('a0000000-0000-4000-8000-000000000001', 'Robot koji sortira otpad', 'Pravimo malog robota koji prepoznaje plastiku i papir.', current_date + 30, 'robotika', 'robotičkom timu', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-000000000002', 'Aplikacija za STEM klub', 'Pravimo aplikaciju sa rasporedom radionica i prijavama.', current_date + 35, 'programiranje', 'timu koji pravi aplikaciju', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-000000000003', 'Plakat i logo za STEM sajam', 'Smišljamo izgled sajma: plakat, logo i bedževe.', current_date + 20, 'dizajn', 'dizajnerskom timu', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-000000000004', 'STEM klub u 60 sekundi', 'Snimamo kratak video o tome šta radimo u klubu.', current_date + 21, 'video', 'video timu', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-000000000005', 'Eksperimenti za Dan nauke', 'Pripremamo pet eksperimenata koje publika može probati.', current_date + 28, 'nauka', 'naučnom timu', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-000000000006', 'Senzor kvaliteta vazduha', 'Mjerimo vazduh u školi i pokazujemo podatke na ekranu.', current_date + 40, 'ekologija', 'eko timu', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-000000000007', 'Muzika za školsku igricu', 'Pravimo zvukove i kratku melodiju za igricu kluba.', current_date + 30, 'muzika', 'muzičkom timu', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-000000000008', 'Ideja koja rješava problem', 'Biramo jedan školski problem i smišljamo rješenje za njega.', current_date + 25, 'ideje', 'timu za ideje', 'open', false, true, now()),
-    ('a0000000-0000-4000-8000-0000000000ff', 'STEM klub traži ljude sa idejama', 'Dođi na prvi sastanak i reci šta bi volio/voljela da napravimo.', current_date + 14, null, 'STEM klubu', 'open', true, true, now())
+  insert into public.projects (id, title, sentence, deadline, tag, tags, join_text, status, is_fallback, is_seed, approved_at) values
+    ('b0000000-0000-4000-8000-000000000001', 'STEM klub', 'Roboti, kod i eksperimenti: pravimo projekte za školski sajam nauke.', current_date + 30,
+     'robotika', array['robotika', 'programiranje', 'nauka'], 'STEM klubu', 'open', false, true, now()),
+    ('b0000000-0000-4000-8000-000000000002', 'Filmska sekcija', 'Snimamo kratki film o našoj školi, od scenarija do premijere.', current_date + 40,
+     'film', array['film', 'pisanje'], 'filmskoj sekciji', 'open', false, true, now()),
+    ('b0000000-0000-4000-8000-000000000003', 'Debatni klub', 'Vježbamo argumente i spremamo se za školski debatni turnir.', current_date + 21,
+     'debata', array['debata', 'pisanje'], 'debatnom klubu', 'open', false, true, now())
   on conflict (id) do nothing;
+
+  -- oznake koje više nisu u ponudi (ako ih niko ne koristi)
+  delete from public.tags g
+  where g.slug not in ('robotika', 'programiranje', 'nauka', 'film', 'pisanje', 'debata')
+    and not exists (select 1 from public.profile_tags t where t.tag = g.slug)
+    and not exists (select 1 from public.projects x where x.tag = g.slug or g.slug = any (x.tags))
+    and not exists (select 1 from public.invites v where v.reason_tag = g.slug);
 end $$;
 
 -- Novi slučajni kodovi (5 znakova, bez sličnih slova i cifara: 0/O, 1/I/L, 5/S, 8/B).
@@ -595,14 +609,14 @@ begin
   return json_build_object(
     'invite', case when inv.id is null then null else private.invite_json(inv) end,
     'matches', coalesce((
-      select json_agg(private.project_json(x, p.id) order by g.sort, x.created_at)
-      from public.projects x join public.tags g on g.slug = x.tag
-      where x.status = 'open' and x.tag in (select t.tag from public.profile_tags t where t.profile_id = p.id)
+      select json_agg(private.project_json(x, p.id) order by g.sort nulls last, x.created_at)
+      from public.projects x left join public.tags g on g.slug = x.tag
+      where x.status = 'open' and x.tags && array(select t.tag from public.profile_tags t where t.profile_id = p.id)
     ), '[]'::json),
     'others', coalesce((
       select json_agg(private.project_json(x, p.id) order by x.is_fallback desc, x.created_at)
       from public.projects x
-      where x.status = 'open' and (x.tag is null or x.tag not in (select t.tag from public.profile_tags t where t.profile_id = p.id))
+      where x.status = 'open' and not (x.tags && array(select t.tag from public.profile_tags t where t.profile_id = p.id))
     ), '[]'::json)
   );
 end $$;
@@ -653,8 +667,8 @@ begin
   if (select count(*) from public.projects x where x.proposed_by = p.id and x.status = 'pending') >= 2 then
     perform private.fail('Već imaš dva predloga koja čekaju mentora.', 'too_many');
   end if;
-  insert into public.projects (title, sentence, tag, join_text, status, proposed_by, deadline)
-    values (t, s, p_tag, 'timu „' || t || '“', 'pending', p.id, current_date + 30)
+  insert into public.projects (title, sentence, tag, tags, join_text, status, proposed_by, deadline)
+    values (t, s, p_tag, array[p_tag], 'timu „' || t || '“', 'pending', p.id, current_date + 30)
     returning projects.id into new_id;
   perform private.add_event(p.nick, 'predlaže novi projekat 💡');
   return new_id;

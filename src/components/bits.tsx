@@ -47,6 +47,8 @@ export function TagPicker({ value, onChange }: { value: string[]; onChange: (v: 
   )
 }
 
+export const teamTags = (p: Project) => (p.tags && p.tags.length ? p.tags : p.tag ? [p.tag] : [])
+
 export const tagsOk = (v: string[]) => v.length >= MIN_TAGS && v.length <= MAX_TAGS
 
 export function TeamCard({ p, onJoin, busy }: { p: Project; onJoin?: () => void; busy?: boolean }) {
@@ -60,7 +62,7 @@ export function TeamCard({ p, onJoin, busy }: { p: Project; onJoin?: () => void;
           <div className="t">{p.title}</div>
           <p className="small muted" style={{ marginTop: 2 }}>{p.sentence}</p>
           <div className="meta">
-            {p.tag ? tagLabel(p.tag) : 'Za sve'} · {members(p.member_count)} · rok {fmtDate(p.deadline)}
+            {teamTags(p).map(tagLabel).join(', ') || 'Za sve'} · {members(p.member_count)} · rok {fmtDate(p.deadline)}
           </div>
           {p.mentor && <div className="small mentor-line" style={{ marginTop: 4 }}>🧑‍🏫 Mentor: {p.mentor}</div>}
           {p.members.length > 0 && <div className="tiny" style={{ marginTop: 4 }}>{p.members.slice(0, 6).join(' · ')}</div>}

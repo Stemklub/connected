@@ -11,11 +11,11 @@ const SLUGS = TAGS.map((t) => t.slug)
 const ALL = [1, 2, 3, 4].flatMap((k) => combos(SLUGS, k))
 
 describe('spajanje', () => {
-  it('ima tačno 162 kombinacije od 1–4 oznake', () => {
-    expect(ALL).toHaveLength(162)
+  it('6 oznaka → 56 kombinacija od 1–4 oznake', () => {
+    expect(ALL).toHaveLength(56)
   })
 
-  it('svih 162 kombinacija dobija poziv u odgovoru na „Gotovo“, sa razlogom iz izabranih oznaka', async () => {
+  it('svih 56 kombinacija dobija poziv u odgovoru na „Gotovo“, sa razlogom iz izabranih oznaka', async () => {
     const db = await freshDb()
     for (const tags of ALL) {
       const { uid, invite } = await newParticipant(db, tags)
@@ -23,32 +23,33 @@ describe('spajanje', () => {
       expect(invite!.status).toBe('pending')
       expect(invite!.project.is_fallback).toBe(false)
       expect(tags).toContain(invite!.reason_tag)
-      expect(invite!.project.tag).toBe(invite!.reason_tag)
+      expect((invite!.project as unknown as { tags: string[] }).tags).toContain(invite!.reason_tag)
       // prihvatanje radi i učesnik je u timu
       const r = await rpc<{ status: string }>(db, uid, 'respond_invite', { p_invite: invite!.id, p_accept: true })
       expect(r.status).toBe('accepted')
     }
     const screen = await rpc<{ people: number; joined: number }>(db, null, 'get_screen')
-    expect(screen.people).toBe(162)
-    expect(screen.joined).toBe(162)
+    expect(screen.people).toBe(ALL.length)
+    expect(screen.joined).toBe(ALL.length)
   }, 120_000)
 
   it('ravnomjerno puni timove: sa više oznaka bira tim sa manje članova', async () => {
     const db = await freshDb()
     const a = await newParticipant(db, ['robotika'])
     await rpc(db, a.uid, 'respond_invite', { p_invite: a.invite!.id, p_accept: true })
-    const b = await newParticipant(db, ['robotika', 'muzika'])
-    expect(b.invite!.reason_tag).toBe('muzika')
+    const b = await newParticipant(db, ['robotika', 'film'])
+    expect(b.invite!.reason_tag).toBe('film')
   })
 
-  it('bez poklapanja → rezervni poziv „STEM klub traži ljude sa idejama“', async () => {
+  it('bez poklapanja → rezervni poziv (tim sa is_fallback), samo za one bez tima', async () => {
     const db = await freshDb()
-    await db.exec(`update public.projects set status = 'rejected' where tag = 'robotika'`)
+    await db.exec(`update public.projects set status = 'rejected' where 'robotika' = any (tags)`)
+    await db.exec(`insert into public.projects (title, sentence, join_text, status, is_fallback) values ('Rezervni tim', 'Za sve.', 'rezervnom timu', 'open', true)`)
     const { invite } = await newParticipant(db, ['robotika'])
     expect(invite).not.toBeNull()
     expect(invite!.project.is_fallback).toBe(true)
     expect(invite!.reason_tag).toBeNull()
-    expect(invite!.project.title).toBe('STEM klub traži ljude sa idejama')
+    expect(invite!.project.title).toBe('Rezervni tim')
   })
 
   it('ponovno čuvanje oznaka vraća poziv na čekanju umjesto novog', async () => {
@@ -60,7 +61,7 @@ describe('spajanje', () => {
 
   it('„Ne sada“ nema posljedica: učesnik i dalje vidi tim u „Za tebe“ i može se pridružiti', async () => {
     const db = await freshDb()
-    const p = await newParticipant(db, ['video'])
+    const p = await newParticipant(db, ['film'])
     await rpc(db, p.uid, 'respond_invite', { p_invite: p.invite!.id, p_accept: false })
     const fy = await rpc<{ invite: unknown; matches: { id: string; is_member: boolean }[] }>(db, p.uid, 'get_for_you')
     expect(fy.invite).toBeNull()
@@ -74,17 +75,16 @@ describe('spajanje', () => {
   it('odobren predlog poziva prvo one bez tima (skrivena prednost)', async () => {
     const db = await freshDb()
     // u timu (prihvatio robotiku, ima i muziku)
-    const inTeam = await newParticipant(db, ['robotika', 'muzika'])
+    const inTeam = await newParticipant(db, ['robotika', 'debata'])
     await rpc(db, inTeam.uid, 'respond_invite', { p_invite: inTeam.invite!.id, p_accept: true })
     // bez tima: odbio poziv
-    const alone = await newParticipant(db, ['muzika'])
+    const alone = await newParticipant(db, ['debata'])
     await rpc(db, alone.uid, 'respond_invite', { p_invite: alone.invite!.id, p_accept: false })
-    // inTeam je u međuvremenu dobio i muzički poziv? Ne: on je prihvatio robotiku; muzika mu nije ponuđena.
-    const author = await newParticipant(db, ['ideje'])
+    const author = await newParticipant(db, ['nauka'])
     const id = await rpc<string>(db, author.uid, 'propose_project', {
-      p_title: 'Bend STEM kluba',
+      p_title: 'Školski podkast',
       p_sentence: 'Sviramo na završnoj večeri.',
-      p_tag: 'muzika',
+      p_tag: 'debata',
     })
     const m = await mentorId(db)
     const r = await rpc<{ status: string; invited: number }>(db, m, 'approve_project', { p_project: id, p_approve: true })
@@ -103,7 +103,7 @@ describe('spajanje', () => {
 
   it('poziv i odgovori ne sadrže skor ni podatak o tome ko nema tim', async () => {
     const db = await freshDb()
-    const p = await newParticipant(db, ['dizajn'])
+    const p = await newParticipant(db, ['debata'])
     const s = JSON.stringify(p.invite)
     expect(s).not.toMatch(/score|skor|alone|bez_tima|priority/i)
   })
@@ -118,8 +118,8 @@ describe('spajanje', () => {
       db, b.uid, 'get_team', { p_project: a.invite!.project.id })
     expect(t.project.is_member).toBe(true)
     expect(t.members).toEqual([{ nick: a.nick, me: false }, { nick: b.nick, me: true }])
-    const author = await newParticipant(db, ['ideje'])
-    const id = await rpc<string>(db, author.uid, 'propose_project', { p_title: 'Tajni plan', p_sentence: 'Još se ne vidi.', p_tag: 'ideje' })
+    const author = await newParticipant(db, ['pisanje'])
+    const id = await rpc<string>(db, author.uid, 'propose_project', { p_title: 'Tajni plan', p_sentence: 'Još se ne vidi.', p_tag: 'pisanje' })
     await expect(rpc(db, a.uid, 'get_team', { p_project: id })).rejects.toThrow(/nije pronađen/)
     await expect(rpc(db, author.uid, 'get_team', { p_project: id })).resolves.toBeTruthy()
     await expect(rpc(db, null, 'get_team', { p_project: id })).rejects.toThrow(/permission denied/)

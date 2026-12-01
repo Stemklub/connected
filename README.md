@@ -21,13 +21,15 @@ Stara verzija (odjeljenja, offline režim, prilike van škole) je sačuvana pod 
 
 1. **Ulaz** (`/#/`): dugme **Uđi**. Bez kucanja: `signInAnonymously()` + jedan kod iz bazena (`claim_demo_code`). Sesija ostaje u pregledaču, pa osvježavanje ne pravi novi nalog.
 2. **Ime:** šest slobodnih kratkih imena kao u Kahootu (Komet, Laser, Turbo; kad se potroše: Komet7) i dugme „Druga imena“. Slobodan unos ne postoji.
-3. **Interesovanja:** 1–4 od 8 oznaka → **Gotovo**.
-4. **Poziv** stiže u odgovoru na „Gotovo“ (ne preko Realtime-a): „**Trebaš nam u robotičkom timu.**“ + „Zašto ti: Robotika“. Dugmad su **Pridružujem se** / **Ne sada**. „Ne sada“ nema posljedica. Ako nema poklapanja, stiže rezervni poziv „STEM klub traži ljude sa idejama“.
+3. **Interesovanja:** 1–4 od 6 (Robotika, Programiranje, Nauka, Film i video, Pisanje, Debata) → **Gotovo**.
+4. **Poziv** stiže u odgovoru na „Gotovo“ (ne preko Realtime-a): „**Trebaš nam u STEM klubu.**“ + „Zašto ti: Robotika“. Dugmad su **Pridružujem se** / **Ne sada**. „Ne sada“ nema posljedica.
+
+   **Timovi:** STEM klub (robotika, programiranje, nauka), Filmska sekcija (film i video, pisanje) i Debatni klub (debata, pisanje). Mentor tima se upisuje u adminu.
 5. **Donja navigacija:** Za tebe · Moji timovi · Profil.
    - *Za tebe*: poziv na čekanju, timovi po interesovanjima (dugme „Pridruži se“) i ostali timovi.
    - *Moji timovi*: moji timovi sa članovima; sekundarni link „Imaš ideju? Predloži projekat“ (ide mentoru na odobrenje).
    - *Profil*: ime, interesovanja, **moj kod** i link **Imam kod** (nastavak istog naloga na drugom telefonu).
-6. **Platno** (`/#/platno`): QR kod, broj učesnika i broj u timovima, trake po timovima i zid „Komet se pridružuje robotičkom timu“. Samo zbirni brojevi i nikovi.
+6. **Platno** (`/#/platno`): QR kod, broj učesnika i broj u timovima, trake po timovima i zid „Komet se pridružuje STEM klubu“. Samo zbirni brojevi i nikovi.
 7. **Mentor** (`/#/admin`, nik + lozinka): prijave otvorene/zatvorene, moderacija predloga, dodavanje kodova, CSV za štand (broj prijava i pridruživanja po izvoru, bez nikova) i **Resetuj demo**.
 
 **Spajanje** (na serveru, `private.match_invite`): poklapanje oznake projekta sa oznakama učesnika; od više poklapanja bira tim sa manje članova. Kad mentor odobri predlog, pozivi idu prvo onima koji nisu ni u jednom timu (skrivena prednost, ne vidi se u interfejsu ni u API odgovorima). Rezervni poziv dobija samo onaj ko nije u timu.
@@ -44,7 +46,7 @@ Stara verzija (odjeljenja, offline režim, prilike van škole) je sačuvana pod 
 ```
 supabase/setup.sql              čista instalacija (cijela baza, seed, 300 kodova)
 supabase/nadogradnja-v1-v2.sql  postojeća v1 baza → v2 (GENERISANO: npm run gen:upgrade)
-src/config/demo.ts              8 oznaka (iste kao u setup.sql; test provjerava)
+src/config/demo.ts              6 oznaka (iste kao u setup.sql; test provjerava)
 src/lib/api.ts                  Supabase klijent, sesija, RPC
 src/screens/                    Entry (ulaz/ime/interesovanja/poziv), ForYou, Teams, Profile, Platno, Admin
 tests/*.test.ts                 SQL testovi nad pravim setup.sql (PGlite + Postgres 16)
@@ -53,7 +55,7 @@ tests/server/fake-supabase.ts   lažni Supabase (Auth + RPC nad PGlite) za e2e i
 scripts/load-test.ts            50 klijenata (N=…) nad pravim Supabase-om
 ```
 
-**Baza:** `demo_settings`, `demo_codes`, `profiles` (nik, uloga, izvor), `tags`, `profile_tags`, `projects` (naslov, jedna rečenica, rok, oznaka, `join_text`, neograničena mjesta), `memberships`, `invites` (razlog = oznaka, bez skora), `demo_events` (nik + tekst, za zid).
+**Baza:** `demo_settings`, `demo_codes`, `profiles` (nik, uloga, izvor), `tags`, `profile_tags`, `projects` (naslov, jedna rečenica, rok, glavna oznaka + sve oznake tima, `join_text`, neograničena mjesta), `team_mentors`, `memberships`, `invites` (razlog = oznaka, bez skora), `demo_events` (nik + tekst, za zid).
 
 **RPC:** `claim_demo_code`, `get_me`, `redeem_code`, `suggest_nicks`, `set_nick`, `save_interests`, `respond_invite`, `join_project`, `get_for_you`, `get_my_teams`, `propose_project`, `get_screen` (javno); mentor: `get_admin`, `set_registrations`, `approve_project`, `reset_demo`, `generate_codes`, `export_stand_stats`.
 
@@ -66,7 +68,7 @@ U Supabase projektu: **SQL Editor → New query**, zalijepite **cijeli** fajl i 
 - baza postavljena starom verzijom (v1): [`supabase/nadogradnja-v1-v2.sql`](supabase/nadogradnja-v1-v2.sql). Briše sve v1 tabele i naloge učenika, a čuva mentorske naloge (npr. `prof.e2e`). Radi u jednoj transakciji.
 - prazan projekat: [`supabase/setup.sql`](supabase/setup.sql).
 
-Provjera: **Table Editor** prikazuje `projects` (9 redova) i `demo_codes` (300 redova).
+Provjera: **Table Editor** prikazuje `projects` (3 reda) i `demo_codes` (300 redova).
 
 ### 2. Supabase podešavanja (obavezno prije nastupa)
 1. **Authentication → Sign In / Providers → Allow anonymous sign-ins: UKLJUČITI.** Bez ovoga dugme „Uđi“ ne radi.
@@ -106,7 +108,7 @@ Ili sa pravim projektom: `cp .env.example .env.local`, upišite URL i ključ, pa
 ## Testovi
 
 ```bash
-npm test                 # SQL nad pravim setup.sql (PGlite): svih 162 kombinacija 1–4 oznake dobija poziv,
+npm test                 # SQL nad pravim setup.sql (PGlite): svih 56 kombinacija 1–4 oznake dobija poziv,
                          # kodovi, „Imam kod“, RLS i prava, reset, moderacija, nadogradnja v1→v2
 PG_TEST_URL=postgres://postgres@localhost:5432/postgres npm test
                          # + 100 istovremenih claim_demo_code nad pravim Postgres-om (atomičnost kodova)
@@ -135,7 +137,8 @@ Kod 100 ljudi gotovo istovremeno najviše čeka „Uđi“ (anonimna prijava + k
 
 ## Prilagođavanje
 - **Oznake:** `src/config/demo.ts` **i** `private.load_seed()` u `supabase/setup.sql` (test pada ako se razlikuju). Zatim `npm run gen:upgrade`.
-- **Projekti:** `private.load_seed()` u `setup.sql`. Svaka oznaka treba bar jedan otvoren projekat; `join_text` dopunjuje „Trebaš nam u …“.
+- **Timovi:** `private.load_seed()` u `setup.sql`. Svaka oznaka treba bar jedan otvoren tim (kolona `tags`); `join_text` dopunjuje „Trebaš nam u …“.
+- **Izmjene postojeće baze** idu kao `supabase/zakrpa-*.sql` (pokreće se u SQL Editoru). Već pokrenute zakrpe su u `supabase/zakrpe-primijenjene/`.
 - **Broj kodova:** dugme „Dodaj kodove“ u adminu (300 na početku).
 
 Licenca: MIT

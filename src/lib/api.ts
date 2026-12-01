@@ -60,6 +60,8 @@ export interface Project {
   sentence: string
   deadline: string | null
   tag: string | null
+  /** Sve oznake tima (starija baza: samo glavna). */
+  tags?: string[]
   join_text: string
   status: 'pending' | 'open' | 'rejected'
   is_fallback: boolean

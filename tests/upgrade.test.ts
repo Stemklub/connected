@@ -54,12 +54,14 @@ describe('konfiguracija', () => {
     expect(r.rows).toEqual(TAGS.map((t) => ({ slug: t.slug, label: t.label, icon: t.icon })))
   })
 
-  it('svaka oznaka ima bar jedan otvoren projekat, plus rezervni', async () => {
+  it('tri tima (STEM klub, Filmska sekcija, Debatni klub) i svaka oznaka ima bar jedan tim', async () => {
     const db = await freshDb()
-    const r = await db.query<{ tag: string | null }>(`select tag from public.projects where status = 'open'`)
-    for (const t of TAGS) expect(r.rows.map((x) => x.tag)).toContain(t.slug)
-    expect(r.rows.map((x) => x.tag)).toContain(null)
+    const r = await db.query<{ title: string; tags: string[] }>(`select title, tags from public.projects where status = 'open' order by id`)
+    expect(r.rows.map((x) => x.title)).toEqual(['STEM klub', 'Filmska sekcija', 'Debatni klub'])
+    const all = r.rows.flatMap((x) => x.tags)
+    for (const t of TAGS) expect(all).toContain(t.slug)
   })
+
 })
 
 describe('zakrpe za v2 bazu', () => {
@@ -72,7 +74,7 @@ describe('zakrpe za v2 bazu', () => {
       expect(p.nick).toMatch(/^[A-ZČĆŠŽĐ][a-zčćšžđ]+$/)
       const setup = read('supabase/setup.sql')
       for (const fn of read('supabase/' + f).split(/(?=create or replace function)/).slice(1)) {
-        expect(setup).toContain(fn.split(/\n(?=revoke|grant)/)[0].trim())
+        expect(setup).toContain(fn.split(/\n(?=revoke|grant|do \$\$)/)[0].trim())
       }
     })
   }
