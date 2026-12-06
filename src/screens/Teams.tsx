@@ -5,6 +5,7 @@ import { useApp, useLoad } from '../state'
 import { rpc, type MyTeams } from '../lib/api'
 import { TAGS, tagIcon } from '../config/demo'
 import { TeamCard } from '../components/bits'
+import { Una } from '../components/Una'
 
 export function Teams() {
   const { data, error, reload } = useLoad(() => rpc<MyTeams>('get_my_teams'))
@@ -17,8 +18,10 @@ export function Teams() {
     <div className="page">
       <h1>Moji timovi</h1>
       {data.teams.length === 0 && (
-        <div className="card empty">
-          Još nisi u timu. <Link to="/">Pogledaj „Za tebe“</Link>.
+        <div className="card empty una-empty">
+          <Una pose="siva-stoji" height={170} />
+          <p>Još nisi u timu. Una zna kako je to.</p>
+          <Link to="/" className="btn small soft">Pogledaj „Za tebe“</Link>
         </div>
       )}
       {data.teams.map((p) => (

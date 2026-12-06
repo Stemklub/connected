@@ -34,6 +34,8 @@ Stara verzija (odjeljenja, offline režim, prilike van škole) je sačuvana pod 
 
 **Spajanje** (na serveru, `private.match_invite`): poklapanje oznake projekta sa oznakama učesnika; od više poklapanja bira tim sa manje članova. Kad mentor odobri predlog, pozivi idu prvo onima koji nisu ni u jednom timu (skrivena prednost, ne vidi se u interfejsu ni u API odgovorima). Rezervni poziv dobija samo onaj ko nije u timu.
 
+**Una** je maskota: učenica koja još nije našla svoje ljude. Siva Una znači „još bez tima“, a Una u boji „našla je svoj tim“. Pojavljuje se na ulazu, pri izboru imena i interesovanja, na pozivu, u praznom stanju „Moji timovi“, na ekranu tima, u profilu i na praznom zidu platna. Slike su u `public/una/` (izrezane iz ilustracija, WebP sa providnom pozadinom).
+
 ## Arhitektura
 
 | Dio | Tehnologija |

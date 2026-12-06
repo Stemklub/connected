@@ -7,6 +7,7 @@ import QRCode from 'qrcode'
 import { APP, tagIcon } from '../config/demo'
 import { rpc, watchWall, type Screen } from '../lib/api'
 import { fmtAgo } from '../lib/format'
+import { Una } from '../components/Una'
 
 const logo = `${import.meta.env.BASE_URL}logo.png`
 
@@ -114,7 +115,12 @@ export function Platno() {
           Uživo <span className={`live-dot ${live ? 'on' : ''}`} title={live ? 'Realtime' : 'Osvježavanje'} />
         </h2>
         {err && <p className="screen-err">{err}</p>}
-        {s?.wall.length === 0 && <p className="screen-empty">Skeniraj kod i budi prvi/a na zidu.</p>}
+        {s?.wall.length === 0 && (
+          <div className="screen-empty">
+            <Una pose="telefon" height={260} />
+            <p>Una čeka društvo. Skeniraj kod i budi prvi/a na zidu.</p>
+          </div>
+        )}
         <ul>
           {s?.wall.slice(0, 14).map((w) => (
             <li key={w.id} className={fresh(w.id) ? 'fresh' : ''} data-testid="wall-item">

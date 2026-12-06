@@ -7,6 +7,7 @@ import { tagIcon, tagLabel } from '../config/demo'
 import { fmtDate, members } from '../lib/format'
 import { Icon } from '../components/Icon'
 import { teamTags } from '../components/bits'
+import { UnaSays } from '../components/Una'
 
 export function Team() {
   const { id } = useParams()
@@ -73,7 +74,7 @@ export function Team() {
       </div>
 
       {p.is_member ? (
-        <p className="badge green" style={{ alignSelf: 'center' }}>✓ Ti si u ovom timu</p>
+        <UnaSays pose="slika" height={110} testId="team-member-note"><b>✓ Ti si u ovom timu!</b> Vidimo se na prvom sastanku.</UnaSays>
       ) : (
         p.status === 'open' && (
           <button

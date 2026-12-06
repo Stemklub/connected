@@ -326,3 +326,28 @@ textarea.input { resize: vertical; min-height: 84px; }
 .mentor-row { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
 .mentor-row:last-of-type { border-bottom: 0; }
 .input.small-input { padding: 9px 12px; font-size: 15px; }
+
+/* ── Una (maskota) ─────────────────────────────── */
+.una { display: block; width: auto; flex: none; user-select: none; pointer-events: none; }
+.hero-logo.small { width: min(56%, 220px); }
+.bubble {
+  position: relative; background: #fff; color: var(--ink); border-radius: 18px; padding: 12px 14px;
+  box-shadow: var(--shadow); font-size: 15px; line-height: 1.35;
+}
+.una-says { display: flex; align-items: flex-end; gap: 8px; }
+.una-says .bubble { flex: 1; margin-bottom: 18px; border-bottom-left-radius: 4px; }
+.una-says .bubble::before {
+  content: ''; position: absolute; left: -7px; bottom: 0; width: 14px; height: 14px; background: #fff;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+.una-hero { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.una-hero .bubble { max-width: 170px; font-size: 16px; border-bottom-left-radius: 4px; }
+.una-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.una-empty .una { opacity: 0.95; }
+.una-story { display: flex; gap: 12px; align-items: center; }
+.una-pair { display: flex; align-items: center; gap: 2px; flex: none; }
+.una-pair .arrow { color: var(--violet); font-weight: 800; font-size: 18px; }
+.reveal { gap: 6px; }
+.screen-empty { display: flex; flex-direction: column; align-items: center; gap: 2vh; text-align: center; }
+.screen-empty .una { height: 26vh !important; }
+@media (max-width: 360px) { .una-hero .una { height: 150px !important; } }

@@ -6,6 +6,7 @@ import { APP, parseSource } from '../config/demo'
 import { enter, rpc, type Invite, type Me } from '../lib/api'
 import { CodeDialog, InviteCard, TagPicker, tagsOk } from '../components/bits'
 import { Icon } from '../components/Icon'
+import { Una, UnaSays } from '../components/Una'
 import { ForYou } from './ForYou'
 
 const logo = `${import.meta.env.BASE_URL}logo.png`
@@ -49,8 +50,12 @@ function Landing() {
   const [err, setErr] = useState<string | null>(null)
   const [code, setCode] = useState(false)
   return (
-    <div className="page center" style={{ gap: 20 }}>
-      <img className="hero-logo" src={logo} alt={APP.name} />
+    <div className="page center" style={{ gap: 18 }}>
+      <img className="hero-logo small" src={logo} alt={APP.name} />
+      <div className="una-hero">
+        <Una pose="mase" height={190} />
+        <div className="bubble" data-testid="una-hello">Ćao, ja sam <b>Una</b>! Hajde da nađemo tvoj tim.</div>
+      </div>
       <div style={{ textAlign: 'center' }}>
         <h1 className="grad-text" style={{ fontSize: 32 }}>{APP.slogan}</h1>
         <p className="muted" style={{ marginTop: 10 }}>Izaberi šta te zanima i za 30 sekundi dobij poziv u tim.</p>
@@ -133,6 +138,7 @@ function NickStep() {
     <div className="page" style={{ paddingTop: 24 }}>
       <Steps at={1} />
       <h1>Izaberi svoje ime</h1>
+      <UnaSays pose="mase" height={110}>Izaberi ime koje ti se sviđa. Uvijek ga možeš promijeniti u profilu.</UnaSays>
       <NickChooser onChosen={setMe} />
     </div>
   )
@@ -147,9 +153,9 @@ function InterestsStep({ onDone }: { onDone: (inv: Invite | null) => void }) {
     <div className="page" style={{ paddingTop: 24 }}>
       <Steps at={2} />
       <h1>Šta te zanima?</h1>
-      <p className="muted">
-        Zdravo, <b>{me?.nick}</b>! Izaberi od 1 do 4.
-      </p>
+      <UnaSays pose="crta" height={120}>
+        Zdravo, <b>{me?.nick}</b>! Ja volim crtanje. A ti? Izaberi od 1 do 4.
+      </UnaSays>
       <TagPicker value={sel} onChange={setSel} />
       {err && <div className="error-box">{err}</div>}
       <button
@@ -189,6 +195,7 @@ function Reveal({ inv, onClose }: { inv: Invite; onClose: () => void }) {
   }, [])
   return (
     <div className="page center reveal">
+      <UnaSays pose="telefon" height={110}>Psst… stigao ti je poziv!</UnaSays>
       <InviteCard
         inv={inv}
         busy={busy}
