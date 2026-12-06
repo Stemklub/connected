@@ -195,7 +195,7 @@ function Reveal({ inv, onClose }: { inv: Invite; onClose: () => void }) {
   }, [])
   return (
     <div className="page center reveal">
-      <UnaSays pose="telefon" height={110}>Psst… stigao ti je poziv!</UnaSays>
+      <UnaSays pose="telefon" height={110}>Imaš poziv!</UnaSays>
       <InviteCard
         inv={inv}
         busy={busy}

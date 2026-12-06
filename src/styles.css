@@ -344,9 +344,6 @@ textarea.input { resize: vertical; min-height: 84px; }
 .una-hero .bubble { max-width: 170px; font-size: 16px; border-bottom-left-radius: 4px; }
 .una-empty { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .una-empty .una { opacity: 0.95; }
-.una-story { display: flex; gap: 12px; align-items: center; }
-.una-pair { display: flex; align-items: center; gap: 2px; flex: none; }
-.una-pair .arrow { color: var(--violet); font-weight: 800; font-size: 18px; }
 .reveal { gap: 6px; }
 .screen-empty { display: flex; flex-direction: column; align-items: center; gap: 2vh; text-align: center; }
 .screen-empty .una { height: 26vh !important; }

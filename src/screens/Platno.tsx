@@ -118,7 +118,7 @@ export function Platno() {
         {s?.wall.length === 0 && (
           <div className="screen-empty">
             <Una pose="telefon" height={260} />
-            <p>Una čeka društvo. Skeniraj kod i budi prvi/a na zidu.</p>
+            <p>Skeniraj kod i budi prvi/a na zidu.</p>
           </div>
         )}
         <ul>

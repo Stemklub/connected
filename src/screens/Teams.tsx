@@ -20,7 +20,7 @@ export function Teams() {
       {data.teams.length === 0 && (
         <div className="card empty una-empty">
           <Una pose="siva-stoji" height={170} />
-          <p>Još nisi u timu. Una zna kako je to.</p>
+          <p>Još nisi u timu.</p>
           <Link to="/" className="btn small soft">Pogledaj „Za tebe“</Link>
         </div>
       )}

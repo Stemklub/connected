@@ -5,7 +5,6 @@ import { tagIcon, tagLabel } from '../config/demo'
 import { rpc, type Invite, type Me } from '../lib/api'
 import { CodeDialog, TagPicker, tagsOk } from '../components/bits'
 import { NickChooser } from './Entry'
-import { Una } from '../components/Una'
 
 export function Profile() {
   const { me, setMe, toast } = useApp()
@@ -84,20 +83,6 @@ export function Profile() {
         <button className="link-btn" style={{ alignSelf: 'flex-start', paddingLeft: 0 }} onClick={() => setCode(true)} data-testid="have-code">
           Imam kod
         </button>
-      </div>
-
-      <div className="card una-story">
-        <div className="una-pair">
-          <Una pose="siva-hoda" height={130} />
-          <span className="arrow">→</span>
-          <Una pose="hoda" height={130} />
-        </div>
-        <div>
-          <h3>Ko je Una?</h3>
-          <p className="small muted">
-            Una je naša maskota: učenica koja još nije našla svoje ljude. Kad nađe svoj tim, dobije boje.
-          </p>
-        </div>
       </div>
 
       <div className="card stack">
