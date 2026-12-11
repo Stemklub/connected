@@ -117,7 +117,7 @@ export function Platno() {
         {err && <p className="screen-err">{err}</p>}
         {s?.wall.length === 0 && (
           <div className="screen-empty">
-            <Una pose="telefon" height={260} />
+            <Una pose="stoji" height={320} />
             <p>Skeniraj kod i budi prvi/a na zidu.</p>
           </div>
         )}

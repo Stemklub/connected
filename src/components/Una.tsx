@@ -1,10 +1,7 @@
-// Una: maskota ConnectEd-a. Učenica koja još nije našla svoje ljude.
-// Siva Una = još bez tima; Una u boji = našla je svoj tim.
+// Una: maskota ConnectEd-a (učenica, ciljna grupa). Slike su u public/una/.
 import type { ReactNode } from 'react'
 
-export type UnaPose =
-  | 'mase' | 'crta' | 'telefon' | 'osmijeh' | 'slika' | 'hoda'
-  | 'siva-hoda' | 'siva-crta' | 'siva-telefon' | 'siva-stoji' | 'siva-ledja'
+export type UnaPose = 'stoji' | 'stoji-gore' | 'sjedi'
 
 const src = (pose: UnaPose) => `${import.meta.env.BASE_URL}una/una-${pose}.webp`
 

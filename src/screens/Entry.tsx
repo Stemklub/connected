@@ -53,7 +53,7 @@ function Landing() {
     <div className="page center" style={{ gap: 18 }}>
       <img className="hero-logo small" src={logo} alt={APP.name} />
       <div className="una-hero">
-        <Una pose="mase" height={190} />
+        <Una pose="stoji" height={230} />
         <div className="bubble" data-testid="una-hello">Ćao, ja sam <b>Una</b>! Hajde da nađemo tvoj tim.</div>
       </div>
       <div style={{ textAlign: 'center' }}>
@@ -138,7 +138,7 @@ function NickStep() {
     <div className="page" style={{ paddingTop: 24 }}>
       <Steps at={1} />
       <h1>Izaberi svoje ime</h1>
-      <UnaSays pose="mase" height={110}>Izaberi ime koje ti se sviđa. Uvijek ga možeš promijeniti u profilu.</UnaSays>
+      <UnaSays pose="stoji-gore" height={110}>Izaberi ime koje ti se sviđa. Uvijek ga možeš promijeniti u profilu.</UnaSays>
       <NickChooser onChosen={setMe} />
     </div>
   )
@@ -153,8 +153,8 @@ function InterestsStep({ onDone }: { onDone: (inv: Invite | null) => void }) {
     <div className="page" style={{ paddingTop: 24 }}>
       <Steps at={2} />
       <h1>Šta te zanima?</h1>
-      <UnaSays pose="crta" height={120}>
-        Zdravo, <b>{me?.nick}</b>! Ja volim crtanje. A ti? Izaberi od 1 do 4.
+      <UnaSays pose="sjedi" height={130}>
+        Zdravo, <b>{me?.nick}</b>! Ja volim matematiku. A ti? Izaberi od 1 do 4.
       </UnaSays>
       <TagPicker value={sel} onChange={setSel} />
       {err && <div className="error-box">{err}</div>}
@@ -195,7 +195,7 @@ function Reveal({ inv, onClose }: { inv: Invite; onClose: () => void }) {
   }, [])
   return (
     <div className="page center reveal">
-      <UnaSays pose="telefon" height={110}>Imaš poziv!</UnaSays>
+      <UnaSays pose="stoji-gore" height={110}>Imaš poziv!</UnaSays>
       <InviteCard
         inv={inv}
         busy={busy}

@@ -348,3 +348,7 @@ textarea.input { resize: vertical; min-height: 84px; }
 .screen-empty { display: flex; flex-direction: column; align-items: center; gap: 2vh; text-align: center; }
 .screen-empty .una { height: 26vh !important; }
 @media (max-width: 360px) { .una-hero .una { height: 150px !important; } }
+.una-team { padding: 0; overflow: hidden; }
+.una-team img { display: block; width: 100%; height: 220px; object-fit: cover; object-position: 50% 30%; }
+.una-team p { padding: 12px 14px; text-align: center; }
+.screen-empty .una { height: 30vh !important; }
